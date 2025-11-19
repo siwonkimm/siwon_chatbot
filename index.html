@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김시원의 AI 프로필</title>
+    <style>
+        /* 전체 디자인 설정 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f4f5;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0;
+        }
+
+        /* 스마트폰 모양 카드 */
+        .card {
+            background: white; width: 360px; height: 640px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden; position: relative; display: flex; flex-direction: column;
+        }
+
+        /* 1. 첫 화면 (인트로) */
+        #intro-screen {
+            padding: 40px 30px; text-align: center; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: relative; 
+        }
+        
+        .media-container {
+            width: 200px; height: 200px; margin-bottom: 30px;
+            border-radius: 50%; overflow: hidden; border: 5px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15); position: relative;
+        }
+        
+        /* 영상 꽉 차게 만들기 */
+        video {
+            width: 115%; height: 115%; object-fit: cover;
+            margin-left: -7.5%; margin-top: -7.5%;
+        }
+
+        h1 { font-size: 20px; margin-bottom: 15px; color: #1c1c1e; line-height: 1.4; }
+        .highlight { color: #007AFF; font-weight: bold; }
+        
+        p { color: #8e8e93; font-size: 14px; margin-bottom: 40px; }
+
+        /* 스피커 토글 버튼 위치 및 스타일 */
+        #speaker-toggle {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            cursor: pointer;
+            z-index: 10;
+            color: #007AFF;
+            transition: color 0.2s;
+            padding: 10px; 
+        }
+        .speaker-icon {
+            width: 24px;
+            height: 24px;
+            display: block;
+        }
+
+        /* 시작 버튼 */
+        .start-btn {
+            background: #007AFF; color: white; border: none;
+            padding: 16px 50px; border-radius: 100px; font-size: 17px; font-weight: bold;
+            cursor: pointer; transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(0, 122, 255, 0.3);
+        }
+        .start-btn:active { transform: scale(0.95); }
+
+        /* 2. 두 번째 화면 (챗봇) */
+        #chat-screen {
+            display: none; flex-direction: column; height: 100%; background-color: #f2f2f7;
+        }
+        .chat-header {
+            background: white; padding: 20px; text-align: center;
+            border-bottom: 1px solid #e5e5ea; font-weight: bold; color: #1c1c1e;
+            position: relative; /* 추가: 뒤로가기 버튼 위치 기준 */
+        }
+        /* 뒤로가기 버튼 스타일 */
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: opacity 0.1s;
+        }
+        .back-btn:active {
+            opacity: 0.7;
+        }
+
+        .chat-box {
+            flex: 1; padding: 20px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        
+        /* 말풍선 디자인 */
+        .message {
+            max-width: 80%; padding: 12px 16px; border-radius: 18px;
+            font-size: 15px; line-height: 1.4; animation: popIn 0.3s ease;
+        }
+        .bot-message { background: white; color: #1c1c1e; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user-message { background: #007AFF; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        /* 질문 버튼 영역 */
+        .question-area {
+            background: white; padding: 15px; border-top: 1px solid #e5e5ea;
+            display: flex; gap: 8px; overflow-x: auto;
+        }
+        .q-btn {
+            background: #f2f2f7; border: none; color: #007AFF;
+            padding: 10px 16px; border-radius: 20px; font-size: 14px; font-weight: 600;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .q-btn:hover { background: #e5e5ea; }
+
+
+        /* 3. 시간표 모달 스타일 */
+        #timetable-modal {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 20;
+            display: none; /* 초기에는 숨김 */
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.3s ease;
+        }
+        .timetable-content {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .timetable-content img {
+            max-width: 100%;
+            height: auto;
+            max-height: 500px; /* 카드 크기에 맞춰 조정 */
+            object-fit: contain;
+            border-radius: 10px;
+        }
+        .close-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 30px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            transition: transform 0.1s;
+        }
+        .close-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* 애니메이션 */
+        @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div id="intro-screen">
+            <!-- 스피커 토글 버튼 -->
+            <div id="speaker-toggle" onclick="toggleBGM(event)">
+            </div>
+
+            <div class="media-container">
+                <video src="preview.mp4" autoplay muted loop playsinline></video>
+            </div>
+            <h1>
+                안녕하세요! 👋<br>
+                저는 외대 재학중인<br>
+                <span class="highlight">1학년 김시원</span>입니다!
+            </h1>
+            <p>제 챗봇에 방문한 걸 환영해요!</p>
+            <button class="start-btn" onclick="startChat()">질문하러 가기</button>
+        </div>
+
+        <div id="chat-screen">
+            <!-- 뒤로가기 버튼 추가 -->
+            <div class="chat-header">
+                <button class="back-btn" onclick="goHome()">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 20px; height: 20px; display: block;">
+                        <path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </button>
+                🤖 Siwon's AI
+            </div>
+            <div class="chat-box" id="chatBox">
+                <div class="message bot-message">
+                    반가워요! 김시원의 AI입니다.<br>
+                    저에 대해 무엇이든 물어보세요! 👇
+                </div>
+            </div>
+            <div class="question-area">
+                <button class="q-btn" onclick="ask('major')">전공</button>
+                <button class="q-btn" onclick="ask('style')">MBTI</button>
+                <button class="q-btn" onclick="ask('goal')">목표</button>
+                <button class="q-btn" onclick="ask('hometown')">고향</button>
+                <button class="q-btn" onclick="ask('hobby')">취미</button>
+                <button class="q-btn" onclick="ask('club')">대학교 동아리</button>
+                <button class="q-btn" onclick="ask('food')">좋아하는 음식</button>
+                <button class="q-btn" onclick="ask('birthday')">생년월일</button>
+                <!-- 새로 추가된 시간표 보기 버튼 -->
+                <button class="q-btn" onclick="showTimetable()">내 시간표 보기</button> 
+                <button class="q-btn" onclick="ask('contact')">그 외의 질문</button>
+            </div>
+        </div>
+
+        <!-- 시간표 모달: 챗봇 화면을 덮고 시간표 이미지를 보여줍니다. -->
+        <div id="timetable-modal" onclick="hideTimetable()">
+            <div class="timetable-content" onclick="event.stopPropagation()">
+                <button class="close-btn" onclick="hideTimetable()">X</button>
+                <!-- 사용자님이 업로드하신 이미지 파일을 사용합니다. -->
+                <img src="IMG_0029.jpg" alt="김시원 님의 2025년 2학기 시간표">
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- AI BGM (bgm.mp4) 호환성 확보를 위해 숨겨진 video 태그 사용 -->
+    <video id="ai-bgm" src="bgm.mp4" preload="auto" loop style="display: none;"></video>
+
+    <script>
+        let isBGMPlaying = false; 
+
+        // 스피커 아이콘 SVG
+        function getVolumeIcon(on) {
+            if (on) {
+                return `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>`;
+            } 
+            else {
+                return `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="1" x2="1" y2="23"></line>
+                    </svg>`;
+            }
+        }
+
+        // BGM 토글 함수
+        function toggleBGM(event) {
+            if (event) event.stopPropagation(); 
+            
+            const bgm = document.getElementById('ai-bgm');
+            const toggleDiv = document.getElementById('speaker-toggle');
+
+            if (isBGMPlaying) {
+                bgm.pause();
+                toggleDiv.innerHTML = getVolumeIcon(false); 
+                isBGMPlaying = false;
+            } else {
+            
+                bgm.play().then(() => {
+                    toggleDiv.innerHTML = getVolumeIcon(true); 
+                    isBGMPlaying = true;
+                }).catch(e => {
+                    console.error('BGM 재생 오류: 브라우저 정책 문제일 수 있습니다.', e);
+                }); 
+            }
+        }
+
+        // 페이지 로드 시 초기 아이콘 설정
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('speaker-toggle').innerHTML = getVolumeIcon(false);
+        });
+
+        // '질문하러 가기' 버튼 클릭 시 화면 전환
+        function startChat() {
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('chat-screen').style.display = 'flex';
+        }
+        
+        // 새로 추가: 홈 화면으로 돌아가는 함수
+        function goHome() {
+            document.getElementById('chat-screen').style.display = 'none';
+            document.getElementById('intro-screen').style.display = 'flex';
+
+            // 챗봇에서 홈으로 돌아갈 때 BGM 정지 (필요하다면)
+            const bgm = document.getElementById('ai-bgm');
+            const toggleDiv = document.getElementById('speaker-toggle');
+            if (isBGMPlaying) {
+                bgm.pause();
+                toggleDiv.innerHTML = getVolumeIcon(false);
+                isBGMPlaying = false;
+            }
+        }
+
+        // 시간표 모달 표시 함수
+        function showTimetable() {
+            document.getElementById('timetable-modal').style.display = 'flex';
+        }
+
+        // 시간표 모달 숨기기 함수
+        function hideTimetable() {
+            document.getElementById('timetable-modal').style.display = 'none';
+        }
+
+
+        // [챗봇 답변 데이터]
+        const answers = {
+            'major': '저는 한국외국어대학교에서 공부하고 있어요! 📚<br> Social Science & AI 융합학부랍니다! <br> 2025년도에 입학했어요',
+            'style': '사실 MBTI를 잘 안 믿긴 하지만, 제 MBTI는 ESTP랍니다! <br> 집에 있는 거 안 좋아하고, 사람들을 만나는 걸 좋아해요! ☀️<br>새로운 도전도 즐기는 성격입니다.',
+            'goal': '사실 최종 목표는, <br> 많은 사람들이 사회를 더 좋게 살 수 있도록 돕는 것이랍니다. <br>사회문제 해결이 제 목표입니다 ㅎㅎ 🚀',
+            'contact': '이메일로 연락주세요! <br>📧 coolkim@hufs.ac.kr',
+            'hometown': '저는 인천 출신이에요! 🌳<br>초중고 다 인천에서 나왔답니다!',
+            'food': '저는 음식을 정말 좋아해요! 🍜<br>특히 연어, 오므라이스, 초밥, 솥밥을 좋아한답니다! <br>맛있는 거 추천해주시면 감사히 먹을게요!',
+            'club': '저는 동아리 3개에 부원으로서 활동하고 있답니다 🤖<br> 보드게임 동아리, 뮤지컬 동아리, 밴드 동아리로 활동하고 있어요!',
+            'hobby': '저는 취미 부자랍니다ㅎ <br>운동하기, 자전거타기, 바이올린 연주하기, 뮤지컬 보기 등등... 🏃‍♂️ <br>여행도 좋아해서, 새로운 곳을 탐험하는 걸 즐겨요! ✈️',
+            'birthday': '제 생일은 2006년 5월 30일이에요! 🎂<br> 봄 끝날에 태어났답니다',
+        };
+
+        function ask(key) {
+            const chatBox = document.getElementById('chatBox');
+            // event 객체는 대부분의 환경에서 자동으로 사용 가능하지만, 명시적으로 받는 것이 좋습니다.
+            const btnText = event.target.innerText;
+
+            // 내 질문 띄우기
+            chatBox.innerHTML += `<div class="message user-message">${btnText}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 0.5초 뒤에 AI 답변 띄우기
+            setTimeout(() => {
+                // answers 객체에 key가 있는지 확인하여 오류 방지
+                const botAnswer = answers[key] || "죄송해요, 그 질문에 대한 답변은 준비되지 않았습니다. 다른 질문을 해주세요.";
+                chatBox.innerHTML += `<div class="message bot-message">${botAnswer}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 500);
+        }
+    </script>
+
+</body>
+</html>
