@@ -1,7 +1,5 @@
 # MY AI CHATBOT — 김시원의 AI 프로필
 
-> 작성일자: 2025.11.19
-
 🔗 **배포 사이트**: https://siwonschatbot.netlify.app
 
 ---
