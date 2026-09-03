@@ -1,5 +1,9 @@
 # MY AI CHATBOT — 나의 AI 프로필
 > 인공지능개론 3차 과제 | 작성일: 2025.11.19
+
+---
+
+
 🔗 **배포 사이트**: https://siwonschatbot.netlify.app
 
 ---
